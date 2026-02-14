@@ -1,0 +1,169 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <limits>
+using namespace std;
+
+struct Customer {
+    int id;
+    string name;
+    string phone;
+
+    Customer() {
+        id = 0;
+        name = "";
+        phone = "";
+    }
+    Customer(int i, string n, string p) {
+        id = i;
+        name = n;
+        phone = p;
+    }
+};
+
+struct Room {
+    int roomNumber;
+    string type;
+    double price;
+    bool occupied;
+    Customer occupant;
+
+    Room() {
+        roomNumber = 0;
+        type = "";
+        price = 0.0;
+        occupied = false;
+    }
+
+    Room(int r, string t, double p) {
+        roomNumber = r;
+        type = t;
+        price = p;
+        occupied = false;
+    }
+};
+
+class Hotel {
+    vector<Room> rooms;
+    int nextId;
+
+public:
+    Hotel() {
+        nextId = 1;
+        rooms.push_back(Room(101, "Single", 1000));
+        rooms.push_back(Room(102, "Double", 1500));
+        rooms.push_back(Room(201, "Suite", 2500));
+    }
+
+    void showRooms() {
+        cout << "RoomNo\tType\tPrice\tStatus\n";
+        for (int i = 0; i < rooms.size(); i++) {
+            Room &r = rooms[i];
+            cout << r.roomNumber << "\t" << r.type << "\t" << r.price << "\t";
+            if (r.occupied)
+                cout << "Occupied\n";
+            else
+                cout << "Available\n";
+        }
+    }
+
+    Room* findRoom(int n) {
+        for (int i = 0; i < rooms.size(); i++) {
+            if (rooms[i].roomNumber == n)
+                return &rooms[i];
+        }
+        return NULL;
+    }
+
+    void bookRoom() {
+        int rn;
+        cout << "Enter room number: ";
+        cin >> rn;
+
+        Room* r = findRoom(rn);
+        if (r == NULL) {
+            cout << "Room not found!\n";
+            return;
+        }
+        if (r->occupied) {
+            cout << "Room already booked!\n";
+            return;
+        }
+
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        string name, phone;
+        cout << "Enter name: ";
+        getline(cin, name);
+        cout << "Enter phone: ";
+        getline(cin, phone);
+
+        r->occupant = Customer(nextId++, name, phone);
+        r->occupied = true;
+        cout << "Room " << rn << " booked for " << name << "\n";
+    }
+
+    void vacateRoom() {
+        int rn;
+        cout << "Enter room number: ";
+        cin >> rn;
+
+        Room* r = findRoom(rn);
+        if (r == NULL) {
+            cout << "Room not found!\n";
+            return;
+        }
+        if (!r->occupied) {
+            cout << "Already vacant!\n";
+            return;
+        }
+
+        cout << "Vacating Room " << r->roomNumber << " (" << r->occupant.name << ")\n";
+        r->occupied = false;
+        r->occupant = Customer();
+        cout << "Room vacated successfully.\n";
+    }
+
+    void listOccupied() {
+        cout << "Occupied Rooms:\n";
+        bool any = false;
+        for (int i = 0; i < rooms.size(); i++) {
+            if (rooms[i].occupied) {
+                any = true;
+                cout << rooms[i].roomNumber << " - " 
+                     << rooms[i].occupant.name << " (" 
+                     << rooms[i].occupant.phone << ")\n";
+            }
+        }
+        if (!any)
+            cout << "No occupied rooms.\n";
+    }
+};
+
+int main() {
+    Hotel h;
+    int ch;
+    while (true) {
+        cout << "\n1.Show Rooms\n2.Book\n3.Vacate\n4.List Occupied\n5.Exit\nChoice: ";
+        cin >> ch;
+
+        switch (ch) {
+        case 1:
+            h.showRooms();
+            break;
+        case 2:
+            h.bookRoom();
+            break;
+        case 3:
+            h.vacateRoom();
+            break;
+        case 4:
+            h.listOccupied();
+            break;
+        case 5:
+            cout << "Thank you!\n";
+            return 0;
+        default:
+            cout << "Invalid choice!\n";
+        }
+    }
+}
